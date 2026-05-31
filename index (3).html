@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RB Eletrônica - Sistema de Propostas e Serviços</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta name="theme-color" content="#1a237e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RB Eletrônica">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  <style>
+    :root {
+      --primary: #1a237e;
+      --secondary: #00acc1;
+      --success: #2e7d32;
+      --warning: #f9a825;
+      --danger: #c62828;
+      --dark: #1a1a2e;
+      --white: #ffffff;
+      --gray-100: #f5f7fa;
+      --gray-200: #e0e0e0;
+      --gray-300: #d1d5db;
+      --gray-600: #6b7280;
+      --gray-800: #1f2937;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+      --transition: all 0.3s ease;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--gray-100); color: var(--gray-800); }
+
+    /* Layout */
+    .app-container { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background: var(--primary); color: white; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+    .sidebar-header { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-header h1 { font-size: 20px; display: flex; align-items: center; gap: 10px; }
+    .sidebar-header p { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+    .nav-menu { padding: 16px 0; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; transition: var(--transition); border-left: 3px solid transparent; }
+    .nav-item:hover { background: rgba(255,255,255,0.1); }
+    .nav-item.active { background: rgba(255,255,255,0.15); border-left-color: var(--secondary); }
+    .nav-item i { width: 20px; text-align: center; }
+    .main-content { flex: 1; margin-left: 260px; padding: 24px; }
+
+    /* Topbar */
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--gray-200); }
+    .page-title h1 { font-size: 24px; color: var(--primary); margin-bottom: 4px; }
+    .page-title p { font-size: 14px; color: var(--gray-600); }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-size: 14px; font-weight: 600; transition: var(--transition); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: #0d1642; }
+    .btn-secondary { background: var(--secondary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+
+    /* Cards */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 24px; }
+    .card { background: white; border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); transition: var(--transition); }
+    .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .card-icon { width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .card-icon.blue { background: rgba(26,35,126,0.1); color: var(--primary); }
+    .card-icon.cyan { background: rgba(0,172,193,0.1); color: var(--secondary); }
+    .card-icon.green { background: rgba(46,125,50,0.1); color: var(--success); }
+    .card-icon.yellow { background: rgba(249,168,37,0.15); color: var(--warning); }
+    .card-value { font-size: 28px; font-weight: 700; color: var(--dark); }
+    .card-label { font-size: 13px; color: var(--gray-600); margin-top: 4px; }
+
+    /* Tables */
+    .table-container { background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid var(--gray-200); }
+    .table-header h3 { font-size: 16px; color: var(--dark); }
+    .search-box { display: flex; gap: 8px; }
+    .search-box input, .search-box select { padding: 8px 12px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 13px; outline: none; }
+    .search-box input:focus, .search-box select:focus { border-color: var(--secondary); }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: var(--gray-100); padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--gray-200); font-size: 14px; }
+    tr:hover { background: rgba(0,172,193,0.02); }
+
+    /* Status & Priority */
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+    .status-aprovada { background: rgba(46,125,50,0.1); color: var(--success); }
+    .status-aprovada::before { background: var(--success); }
+    .status-pendente { background: rgba(249,168,37,0.15); color: #856404; }
+    .status-pendente::before { background: var(--warning); }
+    .status-rejeitada { background: rgba(198,40,40,0.1); color: var(--danger); }
+    .status-rejeitada::before { background: var(--danger); }
+    .status-andamento { background: rgba(26,35,126,0.1); color: var(--primary); }
+    .status-andamento::before { background: var(--primary); }
+    .status-concluida { background: rgba(46,125,50,0.1); color: var(--success); }
+    .status-concluida::before { background: var(--success); }
+    .status-aguardando { background: rgba(0,172,193,0.1); color: var(--secondary); }
+    .status-aguardando::before { background: var(--secondary); }
+    .status-pago { background: rgba(46,125,50,0.1); color: var(--success); }
+    .status-pago::before { background: var(--success); }
+    .status-pendente-pag { background: rgba(249,168,37,0.15); color: #856404; }
+    .status-pendente-pag::before { background: var(--warning); }
+    .status-cancelado { background: rgba(198,40,40,0.1); color: var(--danger); }
+    .status-cancelado::before { background: var(--danger); }
+    .priority { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .priority-alta { background: rgba(198,40,40,0.1); color: var(--danger); }
+    .priority-media { background: rgba(249,168,37,0.15); color: #856404; }
+    .priority-baixa { background: rgba(46,125,50,0.1); color: var(--success); }
+
+    /* Action Buttons */
+    .action-btns { display: flex; gap: 6px; }
+    .action-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: var(--transition); }
+    .action-btn.view { background: rgba(26,35,126,0.1); color: var(--primary); }
+    .action-btn.edit { background: rgba(0,172,193,0.1); color: var(--secondary); }
+    .action-btn.delete { background: rgba(198,40,40,0.1); color: var(--danger); }
+    .action-btn.pdf { background: rgba(198,40,40,0.1); color: #c62828; }
+    .action-btn:hover { transform: scale(1.1); }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: 40px; color: var(--gray-600); }
+    .empty-state i { font-size: 48px; margin-bottom: 16px; color: var(--gray-300); }
+    .empty-state h3 { font-size: 16px; margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: var(--transition); }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal { background: white; border-radius: var(--radius-md); width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); transform: scale(0.9); transition: var(--transition); }
+    .modal-overlay.active .modal { transform: scale(1); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--gray-200); }
+    .modal-header h2 { font-size: 18px; color: var(--dark); }
+    .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--gray-600); }
+    .modal-body { padding: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 14px; outline: none; transition: var(--transition); }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--secondary); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--gray-200); }
+
+    /* Items List (Propostas) */
+    .item-row { display: grid; grid-template-columns: 2fr 80px 120px 120px 40px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--gray-200); }
+    .item-row.header { font-size: 12px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; border-bottom: 2px solid var(--gray-300); }
+    .item-row input { padding: 6px 8px; border: 1px solid var(--gray-300); border-radius: 4px; font-size: 13px; }
+    .item-total { font-weight: 600; color: var(--primary); }
+    .proposta-total { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 2px solid var(--gray-300); font-size: 18px; font-weight: 700; }
+
+    /* Toast */
+    .toast-container { position: fixed; top: 24px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { display: flex; align-items: center; gap: 10px; padding: 14px 20px; background: white; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); border-left: 4px solid var(--success); animation: slideIn 0.3s ease; }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warning); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* Page Animation */
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Recibo View Modal (larger) */
+    #modal-recibo-view .modal { max-width: 800px; }
+
+    /* Recibo Styles (from your CSS) */
+    .recibo-preview { background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius-sm); padding: 40px; max-width: 700px; margin: 0 auto; box-shadow: var(--shadow-sm); font-family: 'Courier New', monospace; position: relative; }
+    .recibo-header { text-align: center; border-bottom: 3px double var(--primary); padding-bottom: 20px; margin-bottom: 30px; }
+    .recibo-header h2 { font-size: 24px; color: var(--primary); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 8px; }
+    .recibo-header p { font-size: 12px; color: var(--gray-600); }
+    .recibo-numero { text-align: right; font-size: 14px; margin-bottom: 20px; color: var(--gray-800); }
+    .recibo-numero strong { color: var(--primary); font-size: 16px; }
+    .recibo-valor-box { border: 2px solid var(--primary); border-radius: var(--radius-sm); padding: 20px; margin: 20px 0; background: rgba(26,35,126,0.02); }
+    .recibo-valor-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--gray-600); margin-bottom: 8px; }
+    .recibo-valor { font-size: 32px; font-weight: 700; color: var(--primary); font-family: 'Courier New', monospace; }
+    .recibo-section { margin: 20px 0; padding: 15px 0; border-bottom: 1px dashed var(--gray-300); }
+    .recibo-section:last-child { border-bottom: none; }
+    .recibo-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--gray-600); margin-bottom: 6px; }
+    .recibo-value { font-size: 14px; color: var(--dark); font-weight: 600; }
+    .recibo-value.extenso { font-style: italic; font-size: 13px; line-height: 1.6; }
+    .recibo-assinaturas { display: flex; justify-content: space-between; margin-top: 60px; gap: 40px; }
+    .recibo-assinatura-box { flex: 1; text-align: center; }
+    .recibo-assinatura-line { border-top: 1px solid var(--gray-800); padding-top: 10px; margin-top: 50px; font-size: 12px; }
+    .recibo-footer { margin-top: 40px; text-align: center; font-size: 11px; color: var(--gray-600); border-top: 1px solid var(--gray-300); padding-top: 15px; }
+    .recibo-selo { position: absolute; top: 30px; right: 30px; width: 80px; height: 80px; border: 3px solid var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--secondary); text-align: center; line-height: 1.3; transform: rotate(-15deg); opacity: 0.7; }
+    .recibo-watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 80px; color: rgba(26,35,126,0.03); font-weight: 700; pointer-events: none; white-space: nowrap; }
+
+    @media print {
+      .sidebar, .topbar, .btn, .action-btns, .modal-overlay { display: none !important; }
+      .main-content { margin-left: 0 !important; }
+      .recibo-preview { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1><i class="fas fa-shield-alt"></i> RB Eletrônica</h1>
+        <p>Sistema de Propostas e Serviços</p>
+        <p style="font-size:11px;opacity:0.7;margin-top:4px;">📞 (85) 98635-2710</p>
+      </div>
+      <nav class="nav-menu">
+        <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-line"></i> Dashboard</div>
+        <div class="nav-item" data-page="clientes"><i class="fas fa-users"></i> Clientes</div>
+        <div class="nav-item" data-page="propostas"><i class="fas fa-file-invoice"></i> Propostas</div>
+        <div class="nav-item" data-page="servicos"><i class="fas fa-tools"></i> Serviços</div>
+        <div class="nav-item" data-page="recibos"><i class="fas fa-receipt"></i> Recibos</div>
+        <div class="nav-item" data-page="financeiro"><i class="fas fa-dollar-sign"></i> Financeiro</div>
+      </nav>
+      <div style="padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto;">
+        <div style="font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">Backup & Dados</div>
+        <button onclick="Storage.export()" style="width: 100%; padding: 8px; margin-bottom: 6px; background: rgba(0,172,193,0.2); color: white; border: 1px solid var(--secondary); border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 6px;">
+          <i class="fas fa-download"></i> Exportar Backup
+        </button>
+        <label style="width: 100%; padding: 8px; margin-bottom: 6px; background: rgba(0,172,193,0.2); color: white; border: 1px solid var(--secondary); border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 6px; display: block; text-align: center;">
+          <i class="fas fa-upload"></i> Importar Backup
+          <input type="file" accept=".json" onchange="Storage.import(this.files[0])" style="display: none;">
+        </label>
+        <button onclick="Storage.reset()" style="width: 100%; padding: 8px; background: rgba(198,40,40,0.2); color: #ff6b6b; border: 1px solid rgba(198,40,40,0.4); border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 6px;">
+          <i class="fas fa-trash"></i> Resetar Dados
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="topbar">
+        <div class="page-title">
+          <h1>Dashboard</h1>
+          <p>Visão geral do seu negócio</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span id="save-indicator" style="font-size: 12px; color: var(--success); opacity: 0; transition: opacity 0.3s;">
+            <i class="fas fa-check-circle"></i> Salvo
+          </span>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-value" id="dash-clientes">0</div>
+                <div class="card-label">Total de Clientes</div>
+              </div>
+              <div class="card-icon blue"><i class="fas fa-users"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-value" id="dash-propostas">0</div>
+                <div class="card-label">Propostas</div>
+              </div>
+              <div class="card-icon cyan"><i class="fas fa-file-invoice"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-value" id="dash-aprovadas">0</div>
+                <div class="card-label">Propostas Aprovadas</div>
+              </div>
+              <div class="card-icon green"><i class="fas fa-check-circle"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-value" id="dash-receita">R$ 0,00</div>
+                <div class="card-label">Receita Total</div>
+              </div>
+              <div class="card-icon yellow"><i class="fas fa-dollar-sign"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-value" id="dash-servicos">0</div>
+                <div class="card-label">Serviços Pendentes</div>
+              </div>
+              <div class="card-icon blue"><i class="fas fa-tools"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container" style="margin-bottom: 24px;">
+          <div class="table-header">
+            <h3><i class="fas fa-file-invoice"></i> Propostas Recentes</h3>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Número</th><th>Cliente</th><th>Valor</th><th>Status</th><th>Data</th></tr>
+            </thead>
+            <tbody id="dash-propostas-recentes"></tbody>
+          </table>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header">
+            <h3><i class="fas fa-tools"></i> Serviços em Andamento</h3>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>Cliente</th><th>Descrição</th><th>Prioridade</th><th>Status</th></tr>
+            </thead>
+            <tbody id="dash-servicos-andamento"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div id="page-clientes" class="page">
+        <div class="table-container">
+          <div class="table-header">
+            <h3><i class="fas fa-users"></i> Lista de Clientes</h3>
+            <div class="search-box">
+              <input type="text" id="search-clientes" placeholder="Buscar cliente..." oninput="filterClientes()">
+              <button class="btn btn-primary" onclick="openClienteModal()"><i class="fas fa-plus"></i> Novo Cliente</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Nome</th><th>Contato</th><th>Telefone</th><th>Email</th><th>Tipo</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="clientes-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PROPOSTAS -->
+      <div id="page-propostas" class="page">
+        <div class="table-container">
+          <div class="table-header">
+            <h3><i class="fas fa-file-invoice"></i> Propostas Comerciais</h3>
+            <div class="search-box">
+              <input type="text" id="search-propostas" placeholder="Buscar proposta..." oninput="filterPropostas()">
+              <select id="filter-status" onchange="filterPropostas()">
+                <option value="">Todos os status</option>
+                <option value="pendente">Pendente</option>
+                <option value="aprovada">Aprovada</option>
+                <option value="rejeitada">Rejeitada</option>
+                <option value="andamento">Em Andamento</option>
+              </select>
+              <button class="btn btn-primary" onclick="openPropostaModal()"><i class="fas fa-plus"></i> Nova Proposta</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Número</th><th>Cliente</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Validade</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="propostas-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SERVIÇOS -->
+      <div id="page-servicos" class="page">
+        <div class="table-container">
+          <div class="table-header">
+            <h3><i class="fas fa-tools"></i> Ordens de Serviço</h3>
+            <div class="search-box">
+              <input type="text" id="search-servicos" placeholder="Buscar serviço..." oninput="filterServicos()">
+              <select id="filter-servico-status" onchange="filterServicos()">
+                <option value="">Todos os status</option>
+                <option value="aguardando">Aguardando</option>
+                <option value="andamento">Em Andamento</option>
+                <option value="concluida">Concluída</option>
+              </select>
+              <button class="btn btn-primary" onclick="openServicoModal()"><i class="fas fa-plus"></i> Novo Serviço</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>Cliente</th><th>Descrição</th><th>Prioridade</th><th>Início</th><th>Status</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="servicos-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RECIBOS -->
+      <div id="page-recibos" class="page">
+        <div class="cards-grid" style="margin-bottom: 24px;">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-value" id="rec-total-recebido">R$ 0,00</div><div class="card-label">Total Recebido</div></div>
+              <div class="card-icon green"><i class="fas fa-check-circle"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-value" id="rec-total-pendente">R$ 0,00</div><div class="card-label">Pendente</div></div>
+              <div class="card-icon yellow"><i class="fas fa-clock"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-value" id="rec-total-cancelado">R$ 0,00</div><div class="card-label">Cancelado</div></div>
+              <div class="card-icon blue"><i class="fas fa-times-circle"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-value" id="rec-total-geral">R$ 0,00</div><div class="card-label">Total Geral</div></div>
+              <div class="card-icon cyan"><i class="fas fa-receipt"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="table-container">
+          <div class="table-header">
+            <h3><i class="fas fa-receipt"></i> Recibos Emitidos</h3>
+            <div class="search-box">
+              <input type="text" id="search-recibos" placeholder="Buscar recibo..." oninput="filterRecibos()">
+              <select id="filter-recibo-status" onchange="filterRecibos()">
+                <option value="">Todos</option>
+                <option value="pago">Pago</option>
+                <option value="pendente">Pendente</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+              <button class="btn btn-primary" onclick="openReciboModal()"><i class="fas fa-plus"></i> Novo Recibo</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Número</th><th>Cliente</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Emissão</th><th>Vencimento</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="recibos-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FINANCEIRO -->
+      <div id="page-financeiro" class="page">
+        <div class="cards-grid" style="margin-bottom: 24px;">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-value" id="fin-total-aprovado">R$ 0,00</div><div class="card-label">Total Recebido</div></div>
+              <div class="card-icon green"><i class="fas fa-check-circle"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-value" id="fin-total-pendente">R$ 0,00</div><div class="card-label">Pendente</div></div>
+              <div class="card-icon yellow"><i class="fas fa-clock"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-value" id="fin-total-andamento">R$ 0,00</div><div class="card-label">Em Andamento</div></div>
+              <div class="card-icon blue"><i class="fas fa-spinner"></i></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-value" id="fin-total-geral">R$ 0,00</div><div class="card-label">Total Geral</div></div>
+              <div class="card-icon cyan"><i class="fas fa-chart-line"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="table-container">
+          <div class="table-header">
+            <h3><i class="fas fa-chart-line"></i> Movimentação Financeira</h3>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Documento</th><th>Cliente</th><th>Valor</th><th>Status</th><th>Data</th><th>Venc/Validade</th></tr>
+            </thead>
+            <tbody id="financeiro-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL CLIENTE -->
+  <div id="modal-cliente" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-cliente-title">Novo Cliente</h2>
+        <button class="modal-close" onclick="closeModal('modal-cliente')">&times;</button>
+      </div>
+      <form id="form-cliente">
+        <div class="modal-body">
+          <input type="hidden" id="cliente-id">
+          <div class="form-group"><label>Nome</label><input type="text" id="cliente-nome" required></div>
+          <div class="form-row">
+            <div class="form-group"><label>Contato</label><input type="text" id="cliente-contato" required></div>
+            <div class="form-group"><label>Telefone</label><input type="text" id="cliente-telefone" required></div>
+          </div>
+          <div class="form-group"><label>Email</label><input type="email" id="cliente-email" required></div>
+          <div class="form-row">
+            <div class="form-group"><label>Tipo</label>
+              <select id="cliente-tipo" required>
+                <option value="">Selecione</option>
+                <option value="Residencial">Residencial</option>
+                <option value="Comércio">Comércio</option>
+                <option value="Indústria">Indústria</option>
+                <option value="Condomínio">Condomínio</option>
+                <option value="Institucional">Institucional</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Endereço</label><input type="text" id="cliente-endereco" required></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" style="background: var(--gray-200);" onclick="closeModal('modal-cliente')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PROPOSTA -->
+  <div id="modal-proposta" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-proposta-title">Nova Proposta</h2>
+        <button class="modal-close" onclick="closeModal('modal-proposta')">&times;</button>
+      </div>
+      <form id="form-proposta">
+        <div class="modal-body">
+          <input type="hidden" id="proposta-id">
+          <div class="form-row">
+            <div class="form-group"><label>Número</label><input type="text" id="proposta-numero" readonly></div>
+            <div class="form-group"><label>Data</label><input type="date" id="proposta-data" readonly></div>
+          </div>
+          <div class="form-group"><label>Cliente</label><select id="proposta-cliente" required><option value="">Selecione</option></select></div>
+          <div class="form-group"><label>Descrição</label><textarea id="proposta-descricao" required></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>Validade</label><input type="date" id="proposta-validade" required></div>
+            <div class="form-group"><label>Status</label>
+              <select id="proposta-status">
+                <option value="pendente">Pendente</option>
+                <option value="aprovada">Aprovada</option>
+                <option value="rejeitada">Rejeitada</option>
+                <option value="andamento">Em Andamento</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Itens da Proposta</label>
+            <div id="equipamento-selector" style="margin-bottom: 16px;"></div>
+            <div id="proposta-items-list" style="margin-bottom: 12px;"></div>
+            <button type="button" class="btn btn-secondary" onclick="addPropostaItem()" style="margin-top: 10px;"><i class="fas fa-plus"></i> Adicionar Item Manual</button>
+          </div>
+          <div class="proposta-total">Total: <span id="proposta-total">R$ 0,00</span></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" style="background: var(--gray-200);" onclick="closeModal('modal-proposta')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL SERVIÇO -->
+  <div id="modal-servico" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-servico-title">Novo Serviço</h2>
+        <button class="modal-close" onclick="closeModal('modal-servico')">&times;</button>
+      </div>
+      <form id="form-servico">
+        <div class="modal-body">
+          <input type="hidden" id="servico-id">
+          <div class="form-group"><label>Cliente</label><select id="servico-cliente" required><option value="">Selecione</option></select></div>
+          <div class="form-row">
+            <div class="form-group"><label>Tipo</label>
+              <select id="servico-tipo" required>
+                <option value="">Selecione</option>
+                <option value="Instalação">Instalação</option>
+                <option value="Manutenção">Manutenção</option>
+                <option value="Visita Técnica">Visita Técnica</option>
+                <option value="Suporte">Suporte</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Técnico</label><input type="text" id="servico-tecnico" required></div>
+          </div>
+          <div class="form-group"><label>Descrição</label><textarea id="servico-descricao" required></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>Data Início</label><input type="date" id="servico-data-inicio" required></div>
+            <div class="form-group"><label>Data Fim</label><input type="date" id="servico-data-fim"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Prioridade</label>
+              <select id="servico-prioridade">
+                <option value="baixa">Baixa</option>
+                <option value="media" selected>Média</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Status</label>
+              <select id="servico-status">
+                <option value="aguardando" selected>Aguardando</option>
+                <option value="andamento">Em Andamento</option>
+                <option value="concluida">Concluída</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" style="background: var(--gray-200);" onclick="closeModal('modal-servico')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RECIBO -->
+  <div id="modal-recibo" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-recibo-title">Novo Recibo</h2>
+        <button class="modal-close" onclick="closeModal('modal-recibo')">&times;</button>
+      </div>
+      <form id="form-recibo">
+        <div class="modal-body">
+          <input type="hidden" id="recibo-id">
+          <div class="form-row">
+            <div class="form-group"><label>Número</label><input type="text" id="recibo-numero" readonly></div>
+            <div class="form-group"><label>Data</label><input type="date" id="recibo-data" required></div>
+          </div>
+          <div class="form-group"><label>Cliente</label><select id="recibo-cliente" required><option value="">Selecione</option></select></div>
+          <div class="form-group"><label>Proposta (opcional)</label><select id="recibo-proposta"><option value="">Nenhuma (avulso)</option></select></div>
+          <div class="form-group"><label>Descrição</label><input type="text" id="recibo-descricao" required></div>
+          <div class="form-row">
+            <div class="form-group"><label>Valor (R$)</label><input type="number" id="recibo-valor" step="0.01" min="0" required></div>
+            <div class="form-group"><label>Vencimento</label><input type="date" id="recibo-vencimento" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Forma de Pagamento</label>
+              <select id="recibo-forma" required>
+                <option value="">Selecione</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Transferência Bancária">Transferência Bancária</option>
+                <option value="Boleto Bancário">Boleto Bancário</option>
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Cartão de Débito">Cartão de Débito</option>
+                <option value="Pix">Pix</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Status</label>
+              <select id="recibo-status">
+                <option value="pendente" selected>Pendente</option>
+                <option value="pago">Pago</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Data do Pagamento</label><input type="date" id="recibo-data-pagamento"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" style="background: var(--gray-200);" onclick="closeModal('modal-recibo')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Emitir Recibo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VISUALIZAÇÃO RECIBO -->
+  <div id="modal-recibo-view" class="modal-overlay">
+    <div class="modal" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2>Visualizar Recibo</h2>
+        <button class="modal-close" onclick="closeModal('modal-recibo-view')">&times;</button>
+      </div>
+      <div class="modal-body" id="recibo-view-content"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="background: var(--gray-200);" onclick="closeModal('modal-recibo-view')">Fechar</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+<script>
+    // Registrar Service Worker (PWA)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js')
+        .then(reg => console.log('SW registrado:', reg.scope))
+        .catch(err => console.log('SW erro:', err));
+    }
+  </script>
+</body>
+</html>
