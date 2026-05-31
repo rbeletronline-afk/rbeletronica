@@ -1,0 +1,13 @@
+﻿Arquivo,Para que serve
+**[index.html](sandbox:///mnt/agents/output/index.html)**,Página principal (obrigatório)
+**[app.js](sandbox:///mnt/agents/output/app.js)**,Lógica do sistema (obrigatório)
+**[manifest.json](sandbox:///mnt/agents/output/manifest.json)**,Configuração do PWA
+**[service-worker.js](sandbox:///mnt/agents/output/service-worker.js)**,Funciona offline
+**icon-72x72.png**,Ícone do app
+**icon-96x96.png**,Ícone do app
+**icon-128x128.png**,Ícone do app
+**icon-144x144.png**,Ícone do app
+**icon-152x152.png**,Ícone do app
+**icon-192x192.png**,Ícone do app (obrigatório para PWA)
+**icon-384x384.png**,Ícone do app
+**icon-512x512.png**,Ícone do app (obrigatório para PWA)
